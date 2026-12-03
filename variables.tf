@@ -51,6 +51,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.vpn_server_configuration_policy_groups : (
+        alltrue([for item in v.policy : (contains(["AADGroupId", "CertificateGroupId", "RadiusAzureGroupId"], item.type))])
+      )
+    ])
+    error_message = "must be one of: AADGroupId, CertificateGroupId, RadiusAzureGroupId"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.vpn_server_configuration_policy_groups : (
         alltrue([for item in v.policy : (length(item.value) > 0)])
       )
     ])
@@ -64,6 +72,6 @@ EOT
     ])
     error_message = "must be at least 0"
   }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 2 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
